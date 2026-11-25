@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#161D36">
-<meta name="lp-build" content="2026-11-18.1">
+<meta name="lp-build" content="2026-11-25.1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Leerpuls">
@@ -386,11 +386,60 @@ body.modal-open{overflow:hidden}
 .meter{display:flex;align-items:center;gap:8px}
 .meter .bar{flex:1;min-width:60px}
 @media (prefers-reduced-motion: reduce){.dot{animation:none}}
+/* ---- openingsanimatie (25 nov 2026) ---- */
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#161D36;color:#fff;cursor:pointer;transition:opacity .45s ease,visibility .45s;padding:24px}
+#splash.out{opacity:0;visibility:hidden}
+#splash.out .sp-in{transform:scale(1.06)}
+.sp-in{display:grid;justify-items:center;gap:14px;transition:transform .45s ease;text-align:center}
+.sp-logo{position:relative;font-family:var(--f-display);font-weight:800;font-size:clamp(2.6rem,11vw,4.2rem);letter-spacing:-.03em;line-height:1}
+.sp-logo .l{display:inline-block;opacity:0;transform:translateY(18px);animation:spUp .5s cubic-bezier(.2,.8,.2,1.2) forwards}
+.sp-leer{position:relative;display:inline-block;isolation:isolate}
+.sp-hl{position:absolute;left:-.06em;right:-.06em;bottom:.04em;height:.38em;background:#F4E840;border-radius:.06em;transform-origin:left;transform:scaleX(0);animation:spHl .45s .55s cubic-bezier(.6,0,.2,1) forwards;z-index:-1}
+.sp-pulse{width:min(260px,70vw);height:44px;overflow:visible}
+.sp-pulse path{fill:none;stroke:#F4E840;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:400;stroke-dashoffset:400;animation:spDraw 1s .75s ease-out forwards;filter:drop-shadow(0 0 6px rgba(244,232,64,.55))}
+.sp-hi{margin:0;font-size:1.05rem;opacity:0;animation:spFade .5s 1.15s ease forwards;color:#E7EAF5;min-height:1.6em}
+.sp-sub{margin:0;font-size:.85rem;opacity:0;animation:spFade .5s 1.35s ease forwards;color:#9AA3C7}
+.sp-skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:.75rem;color:#6C76A0;opacity:0;animation:spFade .4s 1.8s forwards}
+@keyframes spUp{to{opacity:1;transform:none}}
+@keyframes spHl{to{transform:scaleX(1)}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spDot{0%{opacity:0;transform:translateX(0)}10%{opacity:1}100%{opacity:1}}
+@keyframes spFade{to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.sp-logo .l,.sp-hl,.sp-pulse path,.sp-hi,.sp-sub,.sp-skip{animation-duration:.01s!important;animation-delay:0s!important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 </head>
 <body>
+<div id="splash" aria-hidden="true" hidden>
+  <div class="sp-in">
+    <div class="sp-logo"><span class="sp-leer"><span class="sp-hl"></span><span class="l" style="animation-delay:0ms">L</span><span class="l" style="animation-delay:55ms">e</span><span class="l" style="animation-delay:110ms">e</span><span class="l" style="animation-delay:165ms">r</span></span><span class="l" style="animation-delay:220ms">p</span><span class="l" style="animation-delay:275ms">u</span><span class="l" style="animation-delay:330ms">l</span><span class="l" style="animation-delay:385ms">s</span></div>
+    <svg class="sp-pulse" viewBox="0 0 260 44" aria-hidden="true"><path d="M2 22 H86 L98 8 L112 38 L126 4 L138 30 L148 22 H258"/></svg>
+    <p class="sp-hi" id="spHi"></p>
+    <p class="sp-sub" id="spSub"></p>
+  </div>
+  <span class="sp-skip">Tik om verder te gaan</span>
+</div>
+<script>
+/* openingsanimatie: één keer per keer dat je de app opent (sessie), uit te zetten bij Account */
+(function () {
+  var el = document.getElementById('splash'), off = false, seen = false, naam = '', reeks = 0;
+  try { off = localStorage.getItem('lp_splash_off') === '1'; naam = localStorage.getItem('lp_naam') || ''; reeks = +(localStorage.getItem('lp_reeks') || 0); } catch (e) {}
+  try { seen = sessionStorage.getItem('lp_splash') === '1'; sessionStorage.setItem('lp_splash', '1'); } catch (e) {}
+  if (off || seen) { el.remove(); window.hideSplash = function () {}; return; }
+  el.hidden = false;
+  var h = new Date().getHours(), groet = h < 6 ? 'Goedenacht' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond';
+  document.getElementById('spHi').textContent = groet + (naam ? ', ' + naam : '') + ' 👋';
+  var tips = ['Klaar om te leren?', 'Even 25 minuten focussen? 🍅', 'Elke dag een beetje = toets in de pocket 💪', 'Je eigen stof, slim geoefend.'];
+  document.getElementById('spSub').textContent = reeks > 1 ? '🔥 ' + reeks + ' dagen op rij geoefend' : tips[Math.floor(Math.random() * tips.length)];
+  var t0 = Date.now(), gone = false;
+  function weg() { if (gone) return; gone = true; el.classList.add('out'); setTimeout(function () { el.remove(); }, 500); }
+  window.hideSplash = function () { var rest = 1900 - (Date.now() - t0); setTimeout(weg, Math.max(0, rest)); };
+  el.addEventListener('click', weg);
+  setTimeout(weg, 4500);   // nooit langer dan 4,5 s
+})();
+</script>
 <div class="wrap">
   <div id="gate" class="gate"></div>
   <div id="app" hidden></div>
@@ -702,7 +751,7 @@ function renderGate() {
   const focus = { email: '#gEmail', code: '#gCode', password: g.email ? '#gPw' : '#gEmail2', setpw: '#gNew' }[g.step];
   if (focus && $(focus)) $(focus).focus();
 }
-function showGate(step, extra = {}) { Object.assign(G, { step, err: '', msg: '', busy: false, canRequest: false, payFailed: false, inApp: false }, extra); if (step !== 'email') G.noAccount = false; $('#app').hidden = true; $('#gate').hidden = false; renderGate(); }
+function showGate(step, extra = {}) { if (window.hideSplash) hideSplash(); Object.assign(G, { step, err: '', msg: '', busy: false, canRequest: false, payFailed: false, inApp: false }, extra); if (step !== 'email') G.noAccount = false; $('#app').hidden = true; $('#gate').hidden = false; renderGate(); }
 
 async function sendCode(email) {
   G.busy = true; G.err = ''; renderGate();
@@ -861,9 +910,12 @@ async function start(viaCode) {
   if (viaCode && !(S.user.user_metadata || {}).password_set && !skip) { showGate('setpw'); return; }
   showApp();
 }
+function splashOnthoud() {
+  try { const n = String((S.account && S.account.name) || '').trim().split(/\s+/)[0]; if (n) localStorage.setItem('lp_naam', n.slice(0, 30)); localStorage.setItem('lp_reeks', String(streak() || 0)); } catch {}
+}
 async function showApp() {
   $('#gate').hidden = true; $('#app').hidden = false;
-  render(); await loadAll(); if (S.isAdmin) await loadRequests(); await loadUpdates(); await loadFeedback(); await loadShares(); await loadVerslagen(); await pushState(); await loadGesprekken(); berPoll(); render();
+  render(); await loadAll(); if (window.hideSplash) hideSplash(); splashOnthoud(); if (S.isAdmin) await loadRequests(); await loadUpdates(); await loadFeedback(); await loadShares(); await loadVerslagen(); await pushState(); await loadGesprekken(); berPoll(); render();
   if (berLink) { const id = berLink; berLink = null; await openGesprek(id); }
   setTimeout(() => { checkDeckLink(); if (!S.deckOffer) showUpdatePopup(); }, 600);
 }
@@ -2599,6 +2651,7 @@ function vAccount() {
   ${pushPanel()}
   ${fbAccount()}
   ${updatesAccount()}
+  <section class="panel"><h3>Openingsanimatie</h3><label class="check"><input type="checkbox" id="splashAan" ${(() => { try { return localStorage.getItem('lp_splash_off') === '1' ? '' : 'checked'; } catch { return 'checked'; } })()}><span>Laat de animatie zien als ik Leerpuls open</span></label><button class="link small" data-act="splashtest">Bekijk hem nu</button></section>
   <section class="panel"><h3>Privacy</h3><p class="small muted">Je stof, antwoorden en gesprekken zijn alleen voor jou zichtbaar. Beheerders zien alleen aantallen.</p><div class="row"><button class="btn ghost" data-act="export">Download al mijn gegevens</button><button class="btn" data-act="logout">Uitloggen</button></div></section>
   </div></div>`;
 }
@@ -3712,6 +3765,7 @@ document.addEventListener('click', async e => {
   if (a === 'vakrename') { S.confirm = 'rename:' + d.id; render(); const i = $('#vakRename'); if (i) i.focus(); return; }
   if (a === 'vakrenamesave') { const naam = $('#vakRename').value.trim(); if (!naam) return; await q(sb.from('vakken').update({ naam }).eq('id', d.id)); vak(d.id).naam = naam; S.confirm = null; render(); return; }
   if (a === 'vakdel') { await q(sb.from('vakken').delete().eq('id', d.id)); S.vakken = S.vakken.filter(v => v.id !== d.id); [S.docs, S.decks, S.results, S.exams].forEach(arr => arr.forEach(x => { if (x.vak_id === d.id) x.vak_id = null; })); S.openVak = null; S.confirm = null; render(); toast('Vak verwijderd. De documenten staan nu onder "Zonder vak".'); return; }
+  if (a === 'splashtest') { try { sessionStorage.removeItem('lp_splash'); localStorage.removeItem('lp_splash_off'); } catch {} location.reload(); return; }
   if (a === 'bernieuw') { const P = P0(); P.kies = !P.kies; P.zoek = ''; render(); if (P.kies && P.contacts === null) { try { const { data, error } = await sb.rpc('mijn_contacten'); P.contacts = error ? [] : (data || []); } catch { P.contacts = []; } render(); } return; }
   if (a === 'berkiesdicht') { P0().kies = false; render(); return; }
   if (a === 'beropen') { await openGesprek(d.id); return; }
@@ -4051,6 +4105,7 @@ document.addEventListener('click', async e => {
   } catch (err) { dbErr(err); }
 });
 document.addEventListener('change', async e => {
+  if (e.target.id === 'splashAan') { try { if (e.target.checked) localStorage.removeItem('lp_splash_off'); else localStorage.setItem('lp_splash_off', '1'); } catch {} toast(e.target.checked ? 'De openingsanimatie staat aan.' : 'De openingsanimatie staat uit.'); return; }
   if (e.target.id === 'berFile') {
     const P = P0(); const fs = [...e.target.files]; e.target.value = '';
     for (const f of fs) { if (f.size > 25e6) { toast(`${f.name} is groter dan 25 MB.`); continue; } if (P.files.length >= 5) { toast('Maximaal 5 bestanden per bericht.'); break; } P.files.push(f); }
