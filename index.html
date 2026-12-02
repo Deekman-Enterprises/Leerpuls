@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#161D36">
-<meta name="lp-build" content="2026-11-25.1">
+<meta name="lp-build" content="2026-12-02.1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Leerpuls">
@@ -386,6 +386,50 @@ body.modal-open{overflow:hidden}
 .meter{display:flex;align-items:center;gap:8px}
 .meter .bar{flex:1;min-width:60px}
 @media (prefers-reduced-motion: reduce){.dot{animation:none}}
+
+/* ---- landingspagina (2 dec 2026) ---- */
+.gate.isLanding{display:block;place-items:initial;padding-block:16px 40px}
+.lp{display:grid;gap:72px}
+.lp-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lp-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center}
+.lp-hero-txt{display:grid;gap:18px;justify-items:start}
+.lp-h1{font-size:clamp(2.3rem,6vw,3.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.02}
+.lp-lead{font-size:1.12rem;line-height:1.6;color:var(--muted);max-width:560px;margin:0}
+.lp-cta{display:flex;flex-wrap:wrap;gap:10px}
+.lp-big{padding:14px 22px;font-size:1rem}
+.lp-demo{position:relative;display:grid;gap:14px}
+.lp-demo-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 18px 40px rgba(22,29,54,.10);display:grid;gap:8px}
+.lp-demo-q{font-weight:700;margin:4px 0}
+.lp-demo-opt{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:.95rem}
+.lp-demo-opt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent);font-weight:700}
+.lp-demo-meter{margin-left:40px}
+.lp-bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.lp-bar i{display:block;height:100%;background:var(--hl-solid);border-radius:6px}
+.lp-pulse{width:100%;height:40px;overflow:visible}
+.lp-pulse path{fill:none;stroke:var(--hl-solid);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420;stroke-dashoffset:420;animation:spDraw 1.4s .3s ease-out forwards}
+.lp-sec{display:grid;gap:22px}
+.lp-sec>h2,.lp-end h2{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.02em}
+.lp-steps{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lp-steps li{counter-increment:st;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:6px;align-content:start}
+.lp-steps li::before{content:counter(st);width:36px;height:36px;border-radius:50%;background:var(--hl-solid);color:#161D36;display:grid;place-items:center;font-weight:800;font-family:var(--f-display);margin-bottom:6px}
+.lp-steps span{color:var(--muted);font-size:.95rem}
+.lp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.lp-feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:6px;align-content:start}
+.lp-ic{width:44px;height:44px;border-radius:12px;background:var(--hl);color:var(--on-hl);display:grid;place-items:center;margin-bottom:4px}
+.lp-split{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lp-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:10px;align-content:start;justify-items:start}
+.lp-box p{margin:0}
+.lp-faq{display:grid;gap:8px;max-width:760px}
+.lp-faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.lp-faq summary{cursor:pointer;font-weight:700}
+.lp-faq p{margin:8px 0 0;color:var(--muted)}
+.lp-end{background:#161D36;color:#fff;border-radius:24px;padding:48px 24px;text-align:center;display:grid;gap:14px;justify-items:center}
+.lp-end .lp-lead{color:#C9CEE3}
+.lp-end .btn.ghost{color:#fff;border-color:#3A4466}
+.lp-foot{text-align:center}
+@media (max-width:860px){.lp-hero{grid-template-columns:1fr;gap:32px}.lp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-steps,.lp-split{grid-template-columns:1fr}.lp{gap:56px}.lp-demo-meter{margin-left:20px}}
+@media (max-width:480px){.lp-grid{grid-template-columns:1fr}.lp-big{width:100%}.lp-cta{width:100%}}
+@media (prefers-reduced-motion: reduce){.lp-pulse path{animation:none;stroke-dashoffset:0}}
 /* ---- openingsanimatie (25 nov 2026) ---- */
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#161D36;color:#fff;cursor:pointer;transition:opacity .45s ease,visibility .45s;padding:24px}
 #splash.out{opacity:0;visibility:hidden}
@@ -648,8 +692,117 @@ document.addEventListener('click', async e => {
   rerender();
 });
 
+/* ================= landingspagina voor nieuwe bezoekers (2 dec 2026) =================
+   Wie niet is ingelogd en Leerpuls nog nooit gebruikte, ziet eerst deze pagina. Na de eerste keer inloggen
+   (localStorage lp_bezocht) gaat de app meteen naar Inloggen, met een link "Wat is Leerpuls?". */
+const LP_ICON = {
+  toets: '<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+  kaart: '<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 2h12a2 2 0 0 1 2 2v12"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
+  uitleg: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  verslag: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
+  agenda: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  meter: '<path d="M12 20a8 8 0 1 1 8-8"/><path d="M12 12l4-3"/>',
+  foto: '<path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/>',
+  post: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  slot: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  school: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'
+};
+const lpIcon = k => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LP_ICON[k]}</svg>`;
+function landingHtml() {
+  const abo = aboOn(); const prijs = abo ? prijsTxt() : '';
+  const startBtn = abo ? `<button class="btn hl lp-big" data-gate="signup">Account aanmaken</button>` : `<button class="btn hl lp-big" data-gate="request">Toegang aanvragen</button>`;
+  const feats = [
+    ['toets', 'Oefentoetsen', 'Meerkeuze en open vragen over jouw stof, met cijfer en uitleg. Of in toetsmodus met timer, net als het echte tentamen.'],
+    ['kaart', 'Flashcards', 'Met één klik een set uit je stof. Je herhaalt precies op het moment dat je het bijna vergeet.'],
+    ['mic', 'Gesprek oefenen', 'Oefen een verkoopgesprek, mondeling of sollicitatie, hardop of getypt. Je krijgt feedback en een cijfer.'],
+    ['uitleg', 'Uitleg & vragen', 'Samenvattingen, begrippenlijsten en eenvoudige uitleg. Stel vragen over je eigen stof.'],
+    ['verslag', 'Feedback op je verslag', 'Upload je verslag en het beoordelingsformulier. Je ziet per criterium wat goed is en wat beter kan.'],
+    ['agenda', 'Planner & herinneringen', 'Zet je toetsen erin, krijg een leerplan per dag en een seintje voordat het zover is. Ook in je eigen agenda.'],
+    ['meter', 'Klaar voor je toets?', 'Een meter per vak laat zien hoe ver je bent, en welke onderwerpen nog aandacht nodig hebben.'],
+    ['foto', "Foto's van je aantekeningen", 'Fotografeer je boek of schrift met je telefoon. Leerpuls zet het om naar stof waarmee je kunt oefenen.']
+  ];
+  return `<div class="lp">
+  <header class="lp-top"><div class="brand"><h1><span class="mark">Leer</span>puls</h1><span class="by">by Deekman Enterprise</span></div><button class="btn ghost sm" data-gate="email">Inloggen</button></header>
+
+  <section class="lp-hero">
+    <div class="lp-hero-txt">
+      <span class="label">Studie-app voor mbo en hbo</span>
+      <h2 class="lp-h1">Leer slimmer met <span class="mark">je eigen stof.</span></h2>
+      <p class="lp-lead">Zet je reader, slides of foto's van je aantekeningen in Leerpuls. Je krijgt er oefentoetsen, flashcards, uitleg en gespreksoefeningen bij, allemaal over precies wat jij moet kennen.</p>
+      <div class="lp-cta">${startBtn}<button class="btn ghost lp-big" data-gate="email">Ik heb al een account</button></div>
+      ${abo ? `<p class="small muted" style="margin:0">${prijs} per maand · maandelijks opzegbaar</p>` : ''}
+    </div>
+    <div class="lp-demo" aria-hidden="true">
+      <div class="lp-demo-card">
+        <div class="row between"><span class="label">Oefentoets · Marketing</span><span class="pill">Vraag 3 van 10</span></div>
+        <p class="lp-demo-q">Welke P van de marketingmix gaat over waar een klant het product kan kopen?</p>
+        <div class="lp-demo-opt">Product</div><div class="lp-demo-opt">Prijs</div><div class="lp-demo-opt ok">Plaats ✓</div><div class="lp-demo-opt">Promotie</div>
+      </div>
+      <div class="lp-demo-card lp-demo-meter">
+        <span class="label">Klaar voor je toets?</span>
+        <div class="lp-bar"><i style="width:72%"></i></div>
+        <span class="small">Op de goede weg · oefen nog even <b>prijsstrategie</b></span>
+      </div>
+      <svg class="lp-pulse" viewBox="0 0 300 40"><path d="M0 20 H110 L124 6 L140 34 L156 2 L168 26 L178 20 H300"/></svg>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <h2>Zo werkt het</h2>
+    <ol class="lp-steps">
+      <li><b>Zet je stof erin</b><span>PDF, Word, PowerPoint, tekst of foto's. Per vak, zodat alles overzichtelijk blijft.</span></li>
+      <li><b>Oefen op jouw manier</b><span>Toetsen, flashcards, gesprekken of uitleg. Alles gaat over de stof die jij hebt toegevoegd.</span></li>
+      <li><b>Zie waar je staat</b><span>Cijfers, zwakke onderwerpen en een meter die laat zien of je klaar bent voor je toets.</span></li>
+    </ol>
+  </section>
+
+  <section class="lp-sec">
+    <h2>Alles om te slagen, in één app</h2>
+    <div class="lp-grid">${feats.map(([i, t, d]) => `<div class="lp-feat"><span class="lp-ic">${lpIcon(i)}</span><b>${t}</b><span class="small muted">${d}</span></div>`).join('')}</div>
+  </section>
+
+  <section class="lp-sec lp-split">
+    <div class="lp-box">
+      <span class="lp-ic">${lpIcon('slot')}</span>
+      <h3>Jouw stof blijft van jou</h3>
+      <p class="small">Je documenten, cijfers en oefeningen zijn alleen voor jou. Zit je in een klas, dan ziet je docent alleen de resultaten van opdrachten als jij daar toestemming voor geeft. Je kunt al je gegevens downloaden of je account verwijderen.</p>
+      <div class="row" style="gap:12px"><a class="link small" href="privacy.html" target="_blank" rel="noopener">Privacyverklaring</a><a class="link small" href="voorwaarden.html" target="_blank" rel="noopener">Voorwaarden</a></div>
+    </div>
+    <div class="lp-box">
+      <span class="lp-ic">${lpIcon('school')}</span>
+      <h3>Voor docenten en scholen</h3>
+      <p class="small">Docenten maken klassen, delen lesstof, zetten opdrachten klaar en plannen toetsen voor de hele klas. Studenten komen binnen met hun schoolmail. Via <b>Berichten</b> sturen docenten en studenten elkaar uitleg en stof.</p>
+      <button class="btn ghost sm" data-gate="request">Leerpuls aanvragen voor je school</button>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <h2>Veelgestelde vragen</h2>
+    <div class="lp-faq">
+      ${abo ? `<details><summary>Wat kost Leerpuls?</summary><p>${prijs} per maand. Je betaalt met iDEAL en daarna wordt het elke maand automatisch afgeschreven. Zit je in een klas of op een school met Leerpuls, dan regelt je school het.</p></details>
+      <details><summary>Kan ik opzeggen?</summary><p>Ja, maandelijks. Dat doe je zelf bij Account. Je houdt toegang tot het einde van de maand waarvoor je betaald hebt.</p></details>` : `<details><summary>Hoe kom ik erin?</summary><p>Vraag toegang aan met de knop hierboven. Na goedkeuring krijg je een mail en kun je inloggen.</p></details>`}
+      <details><summary>Welke bestanden kan ik toevoegen?</summary><p>PDF, Word (.docx), PowerPoint (.pptx), tekstbestanden en foto's. Je kunt ook tekst plakken.</p></details>
+      <details><summary>Werkt het op mijn telefoon?</summary><p>Ja. Je kunt Leerpuls op je beginscherm zetten, dan werkt het als een app. Je kunt ook pushmeldingen aanzetten voor je toetsen en flashcards.</p></details>
+      <details><summary>Hoe log ik in?</summary><p>Met je e-mailadres. Je krijgt een inlogcode per mail. Daarna kun je ook een wachtwoord instellen.</p></details>
+      <details><summary>Is de AI altijd beschikbaar?</summary><p>Je hebt elke dag een AI-tegoed, dat elke nacht weer aangevuld wordt. Hoeveel je over hebt, zie je altijd in de app.</p></details>
+    </div>
+  </section>
+
+  <section class="lp-end">
+    <h2>Klaar om te beginnen?</h2>
+    <p class="lp-lead" style="margin:0">Je eerste oefentoets staat binnen een paar minuten klaar.</p>
+    <div class="lp-cta" style="justify-content:center">${startBtn}<button class="btn ghost lp-big" data-gate="email">Inloggen</button></div>
+  </section>
+
+  <footer class="lp-foot small muted">Leerpuls is een product van Deekman Enterprise · <a class="link small" href="voorwaarden.html" target="_blank" rel="noopener">Voorwaarden</a> · <a class="link small" href="privacy.html" target="_blank" rel="noopener">Privacy</a></footer>
+</div>`;
+}
+
 function renderGate() {
   const g = G; let body = '';
+  if (g.step === 'landing') { $('#gate').classList.add('isLanding'); $('#gate').innerHTML = landingHtml(); return; }
+  $('#gate').classList.remove('isLanding');
   const ge = $('#gEmail'); if (ge && g.step === 'email') g.email = ge.value;
   const err = g.err ? `<p class="err" role="alert">${esc(g.err)}</p>` : '';
   const msg = g.msg ? `<p class="ok">${esc(g.msg)}</p>` : '';
@@ -657,6 +810,7 @@ function renderGate() {
     <form id="fEmail" class="stack"><label class="field"><span>E-mailadres</span><input id="gEmail" type="email" autocomplete="email" required value="${esc(g.email)}"></label>${err}${msg}
     <button class="btn wide" ${g.busy ? 'disabled' : ''}>${g.busy ? 'Code versturen…' : 'Stuur inlogcode'}</button></form>
     <button class="link" data-gate="password">Inloggen met wachtwoord</button>
+    <button class="link small" data-gate="landing">Nieuw hier? Bekijk wat Leerpuls is</button>
     ${aboOn() ? `<div class="reqcta"><span class="small muted">Nog geen account?</span><button class="btn hl wide" data-gate="signup">Account aanmaken</button><button class="link small" data-gate="request">🏫 Voor scholen: Leerpuls aanvragen voor je school</button></div>`
       : `<div class="reqcta"><span class="small muted">Nog geen account?</span><button class="btn ${g.noAccount ? 'hl' : 'ghost'} wide" data-gate="request">Toegang aanvragen</button></div>`}
     ${INST.mobile && !isStandalone() ? `<div class="gateinst">${INST.evt ? `<button class="link" data-inst="go">📲 Installeer Leerpuls als app</button>` : `<button class="link" data-inst="go" aria-expanded="${INST.open}">📲 Leerpuls op je beginscherm zetten</button>${INST.open ? `${INST.ios ? `<p class="small muted">Tip: doe dit vóór je inlogt, dan log je meteen in de app in.</p>` : ''}${installSteps(true)}` : ''}`}</div>` : ''}`;
@@ -867,6 +1021,7 @@ document.addEventListener('click', async e => {
   if (a === 'rqtype') { if (aboOn()) return; G.rq = { ...G.rq, ...readRq(), type: b.dataset.v }; renderGate(); return; }
   if (a === 'request') { if (sb) { const { data: { session } } = await sb.auth.getSession(); if (session) { G.rq = { ...G.rq, email: session.user.email }; await sb.auth.signOut(); } } showGate('request'); }
   if (a === 'email') showGate('email');
+  if (a === 'landing') { showGate('landing'); window.scrollTo(0, 0); }
   if (a === 'signup') { if (sb) { const { data: { session } } = await sb.auth.getSession(); if (session) await sb.auth.signOut(); } G.su = { ...(G.su || {}), email: (G.su && G.su.email) || G.email }; showGate('signup'); }
   if (a === 'recheck') { await waitForPayment(); return; }
   if (a === 'backapp') { showApp(); return; }
@@ -911,6 +1066,7 @@ async function start(viaCode) {
   showApp();
 }
 function splashOnthoud() {
+  try { localStorage.setItem('lp_bezocht', '1'); } catch {}
   try { const n = String((S.account && S.account.name) || '').trim().split(/\s+/)[0]; if (n) localStorage.setItem('lp_naam', n.slice(0, 30)); localStorage.setItem('lp_reeks', String(streak() || 0)); } catch {}
 }
 async function showApp() {
@@ -4212,7 +4368,13 @@ document.addEventListener('paste', e => {
   if (!CONFIG_OK) { showGate('blocked', { reason: 'Leerpuls is nog niet gekoppeld aan Supabase. Vul in config.js je Supabase-URL en publishable key in.' }); return; }
   if (!sb) { showGate('blocked', { reason: 'De verbinding met Supabase kon niet worden opgezet. Controleer je internetverbinding en de gegevens in config.js.' }); return; }
   const { data: { session } } = await sb.auth.getSession();
-  if (session) await start(false); else { showGate('email'); loadAboInfo().then(() => { if (!$('#gate').hidden && G.step === 'email' && aboOn()) renderGate(); }); }
+  if (session) await start(false);
+  else {
+    let bekend = false; try { bekend = localStorage.getItem('lp_bezocht') === '1'; } catch {}
+    const naarLogin = bekend || /[?&](login|inloggen)\b/.test(location.search) || isStandalone();
+    showGate(naarLogin ? 'email' : 'landing');
+    loadAboInfo().then(() => { if (!$('#gate').hidden && (G.step === 'email' || G.step === 'landing') && aboOn()) renderGate(); });
+  }
 })();
 </script>
 </body>
