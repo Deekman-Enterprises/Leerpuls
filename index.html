@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#161D36">
-<meta name="lp-build" content="2026-12-02.1">
+<meta name="lp-build" content="2026-12-02.2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Leerpuls">
@@ -620,6 +620,8 @@ async function loadAboInfo() {
   return ABO.info;
 }
 const aboOn = () => !!(ABO.info && ABO.info.beschikbaar);
+const proefMnd = () => (ABO.info && Number(ABO.info.proef)) || 0;
+const proefTxt = () => proefMnd() === 1 ? '1 maand' : proefMnd() + ' maanden';
 const prijsTxt = () => ABO.info && ABO.info.prijs ? '€ ' + String(ABO.info.prijs).replace('.', ',') : '';
 const fmtLong = iso => iso ? new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 async function myToegang() {
@@ -711,7 +713,7 @@ const LP_ICON = {
 const lpIcon = k => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LP_ICON[k]}</svg>`;
 function landingHtml() {
   const abo = aboOn(); const prijs = abo ? prijsTxt() : '';
-  const startBtn = abo ? `<button class="btn hl lp-big" data-gate="signup">Account aanmaken</button>` : `<button class="btn hl lp-big" data-gate="request">Toegang aanvragen</button>`;
+  const startBtn = abo ? `<button class="btn hl lp-big" data-gate="signup">${proefMnd() ? `Probeer ${proefTxt()} gratis` : 'Account aanmaken'}</button>` : `<button class="btn hl lp-big" data-gate="request">Toegang aanvragen</button>`;
   const feats = [
     ['toets', 'Oefentoetsen', 'Meerkeuze en open vragen over jouw stof, met cijfer en uitleg. Of in toetsmodus met timer, net als het echte tentamen.'],
     ['kaart', 'Flashcards', 'Met één klik een set uit je stof. Je herhaalt precies op het moment dat je het bijna vergeet.'],
@@ -731,7 +733,7 @@ function landingHtml() {
       <h2 class="lp-h1">Leer slimmer met <span class="mark">je eigen stof.</span></h2>
       <p class="lp-lead">Zet je reader, slides of foto's van je aantekeningen in Leerpuls. Je krijgt er oefentoetsen, flashcards, uitleg en gespreksoefeningen bij, allemaal over precies wat jij moet kennen.</p>
       <div class="lp-cta">${startBtn}<button class="btn ghost lp-big" data-gate="email">Ik heb al een account</button></div>
-      ${abo ? `<p class="small muted" style="margin:0">${prijs} per maand · maandelijks opzegbaar</p>` : ''}
+      ${abo ? `<p class="small muted" style="margin:0">${proefMnd() ? `<b>Eerste ${proefTxt()} gratis</b> · daarna ` : ''}${prijs} per maand · maandelijks opzegbaar</p>` : ''}
     </div>
     <div class="lp-demo" aria-hidden="true">
       <div class="lp-demo-card">
@@ -780,8 +782,8 @@ function landingHtml() {
   <section class="lp-sec">
     <h2>Veelgestelde vragen</h2>
     <div class="lp-faq">
-      ${abo ? `<details><summary>Wat kost Leerpuls?</summary><p>${prijs} per maand. Je betaalt met iDEAL en daarna wordt het elke maand automatisch afgeschreven. Zit je in een klas of op een school met Leerpuls, dan regelt je school het.</p></details>
-      <details><summary>Kan ik opzeggen?</summary><p>Ja, maandelijks. Dat doe je zelf bij Account. Je houdt toegang tot het einde van de maand waarvoor je betaald hebt.</p></details>` : `<details><summary>Hoe kom ik erin?</summary><p>Vraag toegang aan met de knop hierboven. Na goedkeuring krijg je een mail en kun je inloggen.</p></details>`}
+      ${abo ? `<details><summary>Wat kost Leerpuls?</summary><p>${proefMnd() ? `Je eerste ${proefTxt()} zijn gratis. Daarna ` : ''}${prijs} per maand. Je betaalt met iDEAL en daarna wordt het elke maand automatisch afgeschreven. Zit je in een klas of op een school met Leerpuls, dan regelt je school het.</p></details>
+      <details><summary>Kan ik opzeggen?</summary><p>Ja, maandelijks. Dat doe je zelf bij Account.${proefMnd() ? ' Zeg je op tijdens de gratis proefperiode, dan betaal je niets.' : ''} Je houdt toegang tot het einde van de maand waarvoor je betaald hebt.</p></details>` : `<details><summary>Hoe kom ik erin?</summary><p>Vraag toegang aan met de knop hierboven. Na goedkeuring krijg je een mail en kun je inloggen.</p></details>`}
       <details><summary>Welke bestanden kan ik toevoegen?</summary><p>PDF, Word (.docx), PowerPoint (.pptx), tekstbestanden en foto's. Je kunt ook tekst plakken.</p></details>
       <details><summary>Werkt het op mijn telefoon?</summary><p>Ja. Je kunt Leerpuls op je beginscherm zetten, dan werkt het als een app. Je kunt ook pushmeldingen aanzetten voor je toetsen en flashcards.</p></details>
       <details><summary>Hoe log ik in?</summary><p>Met je e-mailadres. Je krijgt een inlogcode per mail. Daarna kun je ook een wachtwoord instellen.</p></details>
@@ -856,7 +858,7 @@ function renderGate() {
     <button class="btn hl wide" ${g.busy ? 'disabled' : ''}>${g.busy ? 'Code versturen…' : 'Stuur inlogcode'}</button></form>
     <button class="link" data-gate="email">← Ander e-mailadres</button>`;
   if (g.step === 'wachtlijst') body = `<h2>Je staat op de wachtlijst ⏳</h2><p>Alle plekken van <b>${esc(g.schoolNaam || 'je school')}</b> zijn op dit moment in gebruik. We hebben de beheerder een seintje gegeven.</p><p class="small muted">Zodra er plek is, krijg je een mail en kun je inloggen met je schoolmail.</p><button class="btn ghost" data-gate="email">Terug naar inloggen</button>`;
-  if (g.step === 'signup') { const su = g.su || {}; body = `<h2>Account aanmaken</h2><p class="muted small">Leerpuls kost <b>${prijsTxt()} per maand</b> en is maandelijks opzegbaar. Maak eerst je account aan. Daarna log je in met een code die je per mail krijgt en betaal je met iDEAL.</p>
+  if (g.step === 'signup') { const su = g.su || {}; body = `<h2>Account aanmaken</h2>${proefMnd() ? `<div class="notice"><b>Je eerste ${proefTxt()} zijn gratis.</b> Daarna kost Leerpuls ${prijsTxt()} per maand, maandelijks opzegbaar. Zeg je vóór het einde van de proefperiode op, dan betaal je niets.</div><p class="muted small">Maak eerst je account aan. Daarna log je in met een code die je per mail krijgt en koppel je je rekening met iDEAL (€ 0,01).</p>` : `<p class="muted small">Leerpuls kost <b>${prijsTxt()} per maand</b> en is maandelijks opzegbaar. Maak eerst je account aan. Daarna log je in met een code die je per mail krijgt en betaal je met iDEAL.</p>`}
     <form id="fSignup" class="stack" novalidate>
       <label class="field"><span>Voor- en achternaam</span><input id="suName" autocomplete="name" required maxlength="80" value="${esc(su.name || '')}"></label>
       <label class="field"><span>E-mailadres</span><input id="suEmail" type="email" autocomplete="email" required value="${esc(su.email || g.email || '')}"></label>
@@ -865,7 +867,9 @@ function renderGate() {
       <label class="check"><input type="checkbox" id="suOk" ${su.akkoord ? 'checked' : ''}><span>Ik ga akkoord met de <a href="voorwaarden.html" target="_blank" rel="noopener">algemene voorwaarden</a> en de <a href="privacy.html" target="_blank" rel="noopener">privacyverklaring</a>.</span></label>
       ${err}<button class="btn hl wide" ${g.busy ? 'disabled' : ''}>${g.busy ? 'Account aanmaken…' : 'Account aanmaken'}</button></form>
     <button class="link" data-gate="email">← Terug naar inloggen</button>`; }
-  if (g.step === 'betalen') { const t = g.toe || {}; const future = t.betaald_tot && new Date(t.betaald_tot) > new Date();
+  if (g.step === 'betalen' && aboOn() && g.proef === undefined) { g.proef = null; payFn({ action: 'proef' }, true).then(r => { G.proef = r || false; if (G.step === 'betalen') renderGate(); }).catch(() => { G.proef = false; if (G.step === 'betalen') renderGate(); }); }
+  if (g.step === 'betalen') { const t = g.toe || {}; const future = t.betaald_tot && new Date(t.betaald_tot) > new Date(); const PR = g.proef && g.proef.mag ? g.proef : null;
+    const eerste = PR && PR.eersteAfschrijving ? new Date(PR.eersteAfschrijving + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     let lead = '';
     if (g.payFailed) lead = `<div class="notice">We hebben je betaling (nog) niet ontvangen. Heb je hem wel afgerond? Dan kan het nog even duren. <button class="link" data-gate="recheck">Opnieuw controleren</button></div>`;
     else if (t.abo_status === 'achterstand') lead = `<div class="notice">De laatste automatische betaling is niet gelukt. Betaal opnieuw om verder te gaan met Leerpuls.</div>`;
@@ -873,14 +877,16 @@ function renderGate() {
     else if (t.abo_status === 'opgezegd' || t.abo_status === 'actief') lead = `<p>Je abonnement is afgelopen. Fijn dat je terug bent! Al je stof staat nog klaar.</p>`;
     else if (t.active === false) lead = `<div class="notice">Je account is gepauzeerd door de beheerder.</div>`;
     body = !aboOn() ? `<h2>Je hebt (nog) geen toegang</h2>${lead}<p>Abonnementen zijn op dit moment niet beschikbaar. Mail naar <span class="mono">${OWNER}</span> als je vragen hebt.</p><div class="row"><button class="btn ghost" data-gate="logout">Uitloggen</button></div>`
-    : `<h2>${t.abo_status && t.abo_status !== 'geen' && t.abo_status !== 'open' ? 'Ga verder met Leerpuls' : 'Start je abonnement'}</h2>${lead}
-    <div class="price"><span class="big">${prijsTxt()}</span><span> per maand</span><span class="small muted">maandelijks opzegbaar</span></div>
+    : g.proef === null ? `<h2>Even geduld…</h2><p class="muted">We kijken of je een gratis proefperiode kunt starten.</p>`
+    : `<h2>${PR ? `Probeer Leerpuls gratis` : t.abo_status && t.abo_status !== 'geen' && t.abo_status !== 'open' ? 'Ga verder met Leerpuls' : 'Start je abonnement'}</h2>${lead}
+    ${PR ? `<div class="price"><span class="big">${PR.maanden} maanden gratis</span><span class="small muted">daarna ${prijsTxt()} per maand${eerste ? `, voor het eerst rond ${eerste}` : ''} · maandelijks opzegbaar</span></div>`
+      : `<div class="price"><span class="big">${prijsTxt()}</span><span> per maand</span><span class="small muted">maandelijks opzegbaar</span></div>`}
     <ul class="benefits"><li>📝 Oefentoetsen met cijfer, van je eigen stof</li><li>🃏 Slimme flashcards die terugkomen op het juiste moment</li><li>🗣️ Gesprekken oefenen, ook met een irritante klant</li><li>📸 Foto's van je aantekeningen omzetten naar oefenstof</li><li>📅 Planner, leerplan en herinneringen voor je toetsen</li>${ABO.info && ABO.info.ai ? `<li>⚡ ${ABO.info.ai} AI-acties per dag${ABO.info.tegoed ? `, extra nodig? Bijkopen kan altijd (${ABO.info.tegoed.aantal} voor € ${String(ABO.info.tegoed.prijs).replace('.', ',')})` : ''}</li>` : ''}</ul>
     <form id="fPay" class="stack">
-      <label class="check"><input type="checkbox" id="payOk"><span>Ik ga akkoord met de <a href="voorwaarden.html" target="_blank" rel="noopener">algemene voorwaarden</a> en met de automatische afschrijving van ${prijsTxt()} per maand, tot ik opzeg.</span></label>
+      <label class="check"><input type="checkbox" id="payOk"><span>Ik ga akkoord met de <a href="voorwaarden.html" target="_blank" rel="noopener">algemene voorwaarden</a> en met de automatische afschrijving van ${prijsTxt()} per maand${PR ? `${eerste ? ` vanaf ${eerste}` : ' na de proefperiode'}` : ''}, tot ik opzeg.</span></label>
       <label class="check"><input type="checkbox" id="payNow"><span>Ik wil Leerpuls direct gebruiken en weet dat ik daardoor geen 14 dagen bedenktijd heb.</span></label>
-      ${err}<button class="btn hl wide" ${g.busy ? 'disabled' : ''}>${g.busy ? 'Even geduld…' : `Betaal ${prijsTxt()} en start`}</button></form>
-    <p class="small muted">Je betaalt veilig via Mollie, bijvoorbeeld met iDEAL. Daarna wordt het bedrag elke maand automatisch afgeschreven. Opzeggen kan altijd in de app bij Account.${ABO.info.test ? ' <b>Testmodus: er wordt niet echt betaald.</b>' : ''}</p>
+      ${err}<button class="btn hl wide" ${g.busy ? 'disabled' : ''}>${g.busy ? 'Even geduld…' : PR ? `Start gratis proefperiode` : `Betaal ${prijsTxt()} en start`}</button></form>
+    <p class="small muted">${PR ? `Je koppelt je rekening veilig via Mollie met een betaling van <b>€ 0,01</b> (bijvoorbeeld iDEAL). Je krijgt een paar dagen voor het einde van de proefperiode een herinnering per mail. Zeg je daarvoor op bij Account, dan wordt er niets afgeschreven.` : 'Je betaalt veilig via Mollie, bijvoorbeeld met iDEAL. Daarna wordt het bedrag elke maand automatisch afgeschreven. Opzeggen kan altijd in de app bij Account.'}${ABO.info.test ? ' <b>Testmodus: er wordt niet echt betaald.</b>' : ''}</p>
     <div class="row between">${g.inApp ? `<button class="link" data-gate="backapp">← Terug naar Leerpuls</button>` : `<span class="small muted">In een klas met gratis toegang? Vraag je docent.</span>`}<button class="link" data-gate="logout">Uitloggen</button></div>`; }
   if (g.step === 'verwerken') body = `<h2>Betaling controleren…</h2><p class="muted">⏳ We wachten op de bevestiging van je betaling. Dit duurt meestal maar een paar seconden.</p>`;
   if (g.step === 'requested') body = `<h2>Aanvraag verstuurd 🎉</h2><p>Bedankt${g.rq.name ? ', ' + esc(g.rq.name.split(' ')[0]) : ''}! We hebben je aanvraag ontvangen en je krijgt een bevestiging op <b>${esc(g.rq.email)}</b>.</p><p class="small muted">Zodra je aanvraag is goedgekeurd, krijg je nog een mail. Daarna log je hier in met je e-mailadres.</p><button class="btn ghost" data-gate="email">Terug naar inloggen</button>`;
@@ -905,7 +911,7 @@ function renderGate() {
   const focus = { email: '#gEmail', code: '#gCode', password: g.email ? '#gPw' : '#gEmail2', setpw: '#gNew' }[g.step];
   if (focus && $(focus)) $(focus).focus();
 }
-function showGate(step, extra = {}) { if (window.hideSplash) hideSplash(); Object.assign(G, { step, err: '', msg: '', busy: false, canRequest: false, payFailed: false, inApp: false }, extra); if (step !== 'email') G.noAccount = false; $('#app').hidden = true; $('#gate').hidden = false; renderGate(); }
+function showGate(step, extra = {}) { if (window.hideSplash) hideSplash(); if (step !== 'betalen' && !('proef' in extra)) G.proef = undefined; Object.assign(G, { step, err: '', msg: '', busy: false, canRequest: false, payFailed: false, inApp: false }, extra); if (step !== 'email') G.noAccount = false; $('#app').hidden = true; $('#gate').hidden = false; renderGate(); }
 
 async function sendCode(email) {
   G.busy = true; G.err = ''; renderGate();
@@ -2663,6 +2669,7 @@ function toegangCell(r) {
   if (sch && !r.gratis) return `<span class="pill ${sch.status === 'actief' ? 'good' : 'bad'}">via school${sch.status === 'actief' ? '' : ' (gepauzeerd)'}</span>`;
   const tot = r.betaald_tot ? new Date(r.betaald_tot).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }) : '';
   const st = r.gratis ? '' : k && k.gratis ? `<span class="pill good">gratis via klas</span>`
+    : r.abo_status === 'actief' && r.proef_tot && new Date(r.proef_tot) > new Date() ? `<span class="pill">proef · tot ${new Date(r.proef_tot).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}</span>`
     : r.abo_status === 'actief' ? `<span class="pill good">abonnee${tot ? ' · ' + tot : ''}</span>`
     : r.abo_status === 'opgezegd' ? `<span class="pill warn">opgezegd${tot ? ' · tot ' + tot : ''}</span>`
     : r.abo_status === 'achterstand' ? `<span class="pill bad">betaling mislukt</span>`
@@ -2782,6 +2789,8 @@ function aboPanel() {
   if (t.reden === 'school') h += `<p>Je hebt toegang via je school${t.school ? ` <b>${esc(t.school)}</b>` : ''}. 🎓</p>`;
   else if (t.reden === 'klas') h += `<p>Je hebt <b>gratis toegang</b>${t.klas ? ` via klas ${esc(t.klas)}` : ''}. 🎉</p>`;
   else if (t.reden === 'gratis') h += `<p>Je hebt <b>gratis toegang</b> tot Leerpuls. 🎉</p>`;
+  else if (t.abo_status === 'actief' && S.account && S.account.proef_tot && new Date(S.account.proef_tot) > new Date()) h += `<p><span class="pill good">Gratis proefperiode</span> tot en met <b>${fmtLong(S.account.proef_tot)}</b></p><p class="small muted">Daarna gaat je abonnement automatisch verder voor ${prijsTxt() || 'de normale prijs'} per maand. Zeg je vóór die datum op, dan betaal je niets.</p>
+    ${S.confirm === 'abocancel' ? `<div class="row"><span class="small">Proefperiode echt opzeggen?</span><button class="btn sm danger" data-act="abocancel" ${S.busy ? 'disabled' : ''}>Ja, zeg op</button><button class="btn sm ghost" data-act="cancel">Nee</button></div>` : `<div><button class="btn ghost" data-act="confirm" data-key="abocancel">Proefperiode opzeggen</button></div>`}`;
   else if (t.abo_status === 'actief') h += `<p><span class="pill good">Actief</span> ${prijsTxt() ? prijsTxt() + ' per maand' : ''}</p><p class="small muted">${tot ? `Volgende betaling rond ${tot}. ` : ''}Opzeggen kan altijd; je houdt dan toegang tot het einde van de betaalde maand.</p>
     ${S.confirm === 'abocancel' ? `<div class="row"><span class="small">Abonnement echt opzeggen?</span><button class="btn sm danger" data-act="abocancel" ${S.busy ? 'disabled' : ''}>Ja, zeg op</button><button class="btn sm ghost" data-act="cancel">Nee</button></div>` : `<div><button class="btn ghost" data-act="confirm" data-key="abocancel">Abonnement opzeggen</button></div>`}`;
   else if (t.abo_status === 'opgezegd') h += `<p><span class="pill warn">Opgezegd</span> Je kunt Leerpuls nog gebruiken${tot ? ` tot en met <b>${tot}</b>` : ''}. Er wordt niets meer afgeschreven.</p><div><button class="btn" data-act="abopay">Abonnement weer starten</button></div>`;
